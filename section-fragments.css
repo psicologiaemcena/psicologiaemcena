@@ -152,3 +152,15 @@
  .section-fragment .fragment-cutout,.fragment-climber .climb-person{animation:none!important;transform:none;opacity:1}
  .fragment-eye .hero-eyelid{display:none}
 }
+
+/* Capa compacta: aproxima texto e colagem mantendo a chamada legível. */
+@media(min-width:1001px){
+ .hero-copy{margin-left:clamp(44px,5vw,100px)}
+ .hero-art{right:calc(max(0px,(100vw - 1510px)/2) + clamp(14px,1.7vw,34px))}
+}
+@media(min-width:651px) and (max-width:1000px){
+ .hero-copy{margin-left:clamp(8px,2vw,24px)}
+}
+@media(max-width:650px){
+ .hero-copy{padding-top:8px}
+}
