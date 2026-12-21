@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 const root = process.cwd(), dest = path.join(root, "dist");
+const cloudflare=process.env.SITE_HOST==="cloudflare"||process.env.CF_PAGES==="1";
 fs.rmSync(dest,{recursive:true,force:true});
 fs.mkdirSync(path.join(dest,"assets","generated"),{recursive:true});
 const read = name => fs.readFileSync(path.join(root,name),"utf8");
@@ -45,7 +46,7 @@ let first=true;
 home=home.replace(/<link rel="stylesheet" href="([^"]+)">/g,()=>{if(first){first=false;return cssTag}return ""});
 const front=read("hero-art.css").match(/--hero-front:url\(["']?data:image\/webp;base64,([A-Za-z0-9+/=]+)/);
 if(front){const preload=asset("image/webp",front[1]);home=home.replace(cssTag,'<link rel="preload" as="image" href="'+preload+'">'+cssTag)}
-const isPreview=process.env.CONTEXT && process.env.CONTEXT!=="production";
+const isPreview=cloudflare ? Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH!=="main") : Boolean(process.env.CONTEXT && process.env.CONTEXT!=="production");
 if(isPreview)home=home.replace("</head>",'<meta name="robots" content="noindex, follow">\n</head>');
 write("index.html",home);
 
@@ -84,15 +85,28 @@ function subpage(page){
   .replace('href="/" aria-current="page"','href="/"')
   .replace('href="/'+page.slug+'/">','href="/'+page.slug+'/" aria-current="page">');
  const footer=home.slice(end+7).replace(/href="#([^"]+)"/g,(_,id)=>'href="/#'+id+'"');
- const content=extract(read("pages/"+page.slug+".html"));
+ let content=extract(read("pages/"+page.slug+".html"));
+ if(cloudflare&&page.slug==="podcast"){
+  content=content.replace('action="/obrigada-indicacao" data-netlify="true" netlify-honeypot="bot-field"','action="/api/indicacoes"')
+   .replace(/\s*<input type="hidden" name="form-name" value="indicacoes-podcast">/,"");
+ }
  write(page.slug+"/index.html",prefix+'<main id="conteudo" class="subpage-main">\n'+content+'</main>'+footer);
 }
 for(const page of pages)subpage(page);
 
-write("privacidade.html",extract(read("privacidade.html")).replace("<!-- styles:site -->",cssTag));
+let privacy=read("privacidade.html");
+if(cloudflare)privacy=privacy
+ .replace("O formulário de indicações para o podcast funciona por meio do Netlify Forms. Suas respostas ficam armazenadas no painel administrativo da hospedagem e não são exibidas ao público.","O formulário de indicações para o podcast utiliza a hospedagem Cloudflare e um banco de dados restrito à administração do site. Suas respostas não são exibidas ao público. Indicações recebidas antes da migração poderão permanecer no painel restrito do Netlify Forms.")
+ .replace("Netlify (hospedagem e formulário de indicações)","Cloudflare (hospedagem e armazenamento de novas indicações), Netlify (arquivo de indicações anteriores à migração)");
+write("privacidade.html",extract(privacy).replace("<!-- styles:site -->",cssTag));
 write("obrigada-indicacao.html",extract(read("obrigada-indicacao.html")));
-write("site.js",read("site.js"));
+write("site.js",cloudflare?read("site.js").replace("/.netlify/functions/substack-feed","/api/substack-feed"):read("site.js"));
 write("robots.txt",isPreview?read("robots.txt").replace(/^Sitemap:.*\n/m,""):read("robots.txt"));
 write("sitemap.xml",read("sitemap.xml"));
 write("_headers","/assets/generated/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*.webp\n  Cache-Control: public, max-age=86400\n/obrigada-indicacao\n  X-Robots-Tag: noindex\n/obrigada-indicacao.html\n  X-Robots-Tag: noindex\n"+(isPreview?"/*\n  X-Robots-Tag: noindex\n":""));
+if(cloudflare){
+ write("_routes.json",JSON.stringify({version:1,include:["/api/indicacoes","/api/substack-feed"],exclude:[]}));
+ fs.appendFileSync(path.join(dest,"_headers"),"/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n");
+ write("404.html",'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Página não encontrada | Psicologia em Cena</title>'+cssTag+'<body><main class="section"><h1 class="section-heading">Página não encontrada</h1><p>Este endereço não está disponível.</p><a class="button primary" href="/">Voltar ao início</a></main></body></html>');
+}
 console.log("Static site prepared:",(home.length+css.length).toLocaleString("en-US"),"HTML + CSS characters, with separately cacheable media.");
