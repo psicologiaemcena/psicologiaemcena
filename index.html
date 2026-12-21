@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="art.css">
 <link rel="stylesheet" href="hero-art.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editorial.css">
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -47,14 +48,15 @@
   <section class="about section" id="sobre" aria-labelledby="about-title">
     <h2 class="display" id="about-title">Sobre mim</h2>
     <div class="about-grid">
+      <div class="about-portrait">
+        <div class="art portrait" role="img" aria-label="Bianca Camargo sorrindo, sentada no sofá, com a mão apoiada no rosto."></div>
+      </div>
       <div class="about-text">
         <p>Oiê! Meu nome é Bianca Camargo, sou psicóloga clínica (CRP 09/15486), mestra em Psicologia pela Universidade Federal de Goiás (UFG), podcaster, escritora e colagista.</p>
         <p>Na clínica, trabalho com a Psicologia Histórico-Cultural, oferecendo psicoterapia individual e conjugal para adultos, compreendendo a constituição de nossas subjetividades em sua relação com a história, a cultura e a sociedade.</p>
         <a class="text-link" href="#atendimento">Conheça minha prática clínica ↗</a>
       </div>
-      <div class="about-portrait">
-        <div class="art portrait" role="img" aria-label="Bianca Camargo sorrindo, em recorte com contorno lilás."></div>
-      </div>
+
     </div>
   </section>
   <section class="therapy section" id="atendimento" aria-labelledby="therapy-title">
@@ -96,17 +98,17 @@
   </section>
   <section class="work section" id="trabalho" aria-labelledby="work-title">
     <h2 class="display" id="work-title">Meu trabalho</h2>
-    <div class="work-grid">
+    <div class="work-gallery" tabindex="0" aria-label="Galeria horizontal de atividades profissionais">
       <figure class="polaroid tilt-left"><div class="art cineclub" role="img" aria-label="Participantes de um cineclube."></div><figcaption>Cineclubes</figcaption></figure>
       <figure class="polaroid tilt-right"><div class="art event" role="img" aria-label="Bianca falando em evento."></div><figcaption>Eventos</figcaption></figure>
       <figure class="polaroid tilt-left"><div class="art talk" role="img" aria-label="Bianca durante palestra na UFG."></div><figcaption>Palestras</figcaption></figure>
       <figure class="polaroid tilt-right"><div class="art roundtable" role="img" aria-label="Bianca participando de uma roda de conversa."></div><figcaption>Rodas de conversa</figcaption></figure>
-    </div>
-    <div class="work-secondary">
+
       <a class="polaroid tilt-left" href="#podcast"><div class="art podcast" role="img" aria-label="Capa do podcast Psicologia em Cena."></div><span>Podcast ↗</span></a>
       <figure class="polaroid tilt-right"><div class="art research" role="img" aria-label="Bianca em apresentação de pesquisa acadêmica."></div><figcaption>Pesquisa acadêmica</figcaption></figure>
       <a class="polaroid tilt-left" href="#atendimento"><div class="art clinic" role="img" aria-label="Bianca em atendimento por videochamada."></div><span>Psicologia clínica ↗</span></a>
     </div>
+    <p class="gallery-hint">Deslize para explorar todas as fotos →</p>
   </section>
   <section class="podcast-section paper section" id="podcast" aria-labelledby="podcast-title">
     <div class="podcast-cover">
@@ -130,11 +132,22 @@
     </div>
   </section>
   <section class="writing section" id="escritos" aria-labelledby="writing-title">
-    <div>
-      <h2 class="display smaller" id="writing-title">Escritos<br>e fragmentos</h2>
-      <p class="writing-sub">A cultura pop sob o olhar de uma psicóloga comunista.</p>
-      <p>Reúno aqui textos, podcasts, ensaios numa tentativa desesperada de cortar o mundo e colar de volta.</p>
-      <a class="button primary" href="https://psiemcena.substack.com/" target="_blank" rel="noopener noreferrer">Leia meus textos no Substack ↗</a>
+    <div class="writing-heading">
+      <div>
+        <h2 class="display smaller" id="writing-title">Escritos e fragmentos</h2>
+        <p class="writing-sub">A cultura pop sob o olhar de uma psicóloga comunista.</p>
+        <p>Reúno aqui textos, podcasts, ensaios numa tentativa desesperada de cortar o mundo e colar de volta.</p>
+      </div>
+      <div class="writing-subscribe">
+        <p>Novos textos toda semana.</p>
+        <a class="button primary" href="https://psiemcena.substack.com/" target="_blank" rel="noopener noreferrer">Leia e assine no Substack ↗</a>
+      </div>
+    </div>
+    <div class="writing-archive">
+      <h3>Publicações recentes</h3>
+      <div id="article-list" class="article-list" aria-live="polite">
+        <p class="article-state">Veja os textos mais recentes diretamente no <a href="https://psiemcena.substack.com/" target="_blank" rel="noopener noreferrer">Substack ↗</a>.</p>
+      </div>
     </div>
     <div class="socials">
       <h3>Me encontre por aí</h3>
