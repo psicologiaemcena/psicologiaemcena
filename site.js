@@ -93,8 +93,23 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
  const safeLink=value=>{
   try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='psiemcena.substack.com'&&url.pathname.startsWith('/p/')?url.href:null}catch{return null}
  };
+ // O RSS pode trazer entidades HTML numéricas, nomeadas ou duplamente codificadas.
+ // Decodifica somente entidades, sem inserir o conteúdo do feed no DOM da página.
+ const entityDecoder=document.createElement('textarea');
+ function decodeEntities(text){
+  for(let pass=0;pass<3;pass++){
+   const decoded=text.replace(/&(?:#(?:[0-9]+|x[0-9a-f]+)|[a-z][a-z0-9]+);/gi,entity=>{
+    entityDecoder.innerHTML=entity;
+    return entityDecoder.value;
+   });
+   if(decoded===text)break;
+   text=decoded;
+  }
+  return text;
+ }
  function summary(rssText){
-  return rssText.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|apos|lt|gt);/g,s=>({'&nbsp;':' ','&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'}[s])).replace(/\s+/g,' ').trim();
+  const plain=rssText.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ');
+  return decodeEntities(plain).replace(/\s+/g,' ').trim();
  }
  async function load(){
   try{
@@ -105,7 +120,7 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
    const posts=[],seen=new Set();
    for(const item of doc.querySelectorAll('item')){
     const get=key=>item.querySelector(key)?.textContent?.trim()||'';
-    const title=get('title'),url=safeLink(get('link'));
+    const title=decodeEntities(get('title')),url=safeLink(get('link'));
     if(!title||!url||seen.has(url))continue;
     seen.add(url);posts.push({title,url,date:new Date(get('pubDate')),description:summary(get('description'))});
     if(posts.length>=5)break;
