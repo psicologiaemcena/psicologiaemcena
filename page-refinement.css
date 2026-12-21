@@ -4,13 +4,7 @@
  min-height:44px;
 }
 .button{gap:10px}
-.button .button-arrow{
- display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
- inline-size:25px;block-size:25px;border-radius:50%;border:1px solid currentColor;
- font-size:15px;line-height:1;
-}
 .header .nav-cta{padding:9px 15px;white-space:nowrap}
-.header .nav-cta .button-arrow{inline-size:22px;block-size:22px;font-size:13px}
 .podcast-section .platforms > a{border-radius:999px}
 .platform-icon{border-radius:50%}
 .audience .topic-grid li{border-radius:10px}
@@ -132,11 +126,20 @@
  align-items:center;gap:12px;max-width:1250px;margin-inline:auto;
 }
 .work-carousel .work-gallery{
- grid-column:2;margin:0;display:grid;grid-template-columns:none;
- grid-auto-columns:clamp(185px,24%,250px);grid-auto-flow:column;
- gap:16px;scroll-snap-type:x mandatory;
+ grid-column:2;grid-row:1;margin:0;display:flex;flex-flow:row nowrap;
+ align-items:stretch;width:100%;box-sizing:border-box;
+ gap:16px;scroll-snap-type:x mandatory;scroll-padding-inline:5px;
  padding:10px 5px 18px;min-width:0;overflow-x:auto;
 }
+.work-carousel .work-gallery > .polaroid{
+ flex:0 0 clamp(185px,24%,250px);width:clamp(185px,24%,250px);
+ max-width:100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;
+}
+.work-carousel .work-gallery img.art{
+ display:block;flex:0 0 auto;width:100%;min-width:0;max-width:100%;
+ aspect-ratio:1/1;height:auto;object-fit:cover;
+}
+.work-carousel .work-gallery img.podcast{object-fit:contain}
 .work-carousel .work-gallery.has-controls{scrollbar-width:none}
 .work-carousel .work-gallery.has-controls::-webkit-scrollbar{display:none}
 .gallery-arrow{
@@ -153,7 +156,9 @@
  .work-carousel{grid-template-columns:36px minmax(0,1fr) 36px;gap:5px}
  .gallery-arrow{inline-size:36px;block-size:36px}
  .gallery-arrow svg{width:21px;height:21px}
- .work-carousel .work-gallery{grid-auto-columns:minmax(0,85%);gap:10px;padding-inline:4px}
+ .work-carousel .work-gallery{gap:10px;padding-inline:4px;scroll-padding-inline:4px}
+ .work-carousel .work-gallery > .polaroid{flex-basis:100%;width:100%;max-width:100%}
+ .work-carousel .work-gallery > .polaroid figcaption,.work-carousel .work-gallery > .polaroid > span{font-size:clamp(18px,5.2vw,22px);line-height:1.15;min-height:0;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){.gallery-arrow{transition:none}}
 
@@ -220,3 +225,8 @@
 .intro-duo .about-portrait::after {
   border-color:#b6b2f0;
 }
+
+/* Botões exclusivamente textuais; marca do WhatsApp à esquerda do rótulo. */
+.button,.podcast-section .platforms > a{justify-content:center;text-align:center}
+.header .nav-cta .whatsapp-icon{display:block;width:18px;height:18px;flex:0 0 18px}
+.header .nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px}
