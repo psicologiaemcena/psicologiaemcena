@@ -40,7 +40,7 @@ form.addEventListener('submit',event=>{
  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
   '.intro-duo > section','.audience-copy','.topics h3','.topic-grid li',
-  '.work .display','.work-grid .polaroid','.work-secondary .polaroid',
+  '.work .display','.work-gallery',
   '.podcast-cover','.podcast-copy','.writing > div',
   '.faq-intro','.faq-panel','.contact-intro','.contact .form'
  ];
@@ -80,3 +80,62 @@ const questions=[...document.querySelectorAll('.faq-list details')];
 questions.forEach(detail=>detail.addEventListener('toggle',()=>{
  if(detail.open)questions.forEach(other=>{if(other!==detail&&other.open)other.open=false});
 }));
+
+// Sincroniza a lista editorial com publicações reais do Substack.
+(function(){
+ const list=document.getElementById('article-list');
+ if(!list)return;
+ const destination='https://psiemcena.substack.com/';
+ function fallback(){
+  const p=document.createElement('p');p.className='article-state';
+  p.append('Acompanhe os textos mais recentes no ');
+  const link=document.createElement('a');
+  link.href=destination;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Substack ↗';
+  p.append(link,'.');list.replaceChildren(p);
+ }
+ const element=(name,className,content)=>{
+  const node=document.createElement(name);node.className=className;
+  if(content)node.textContent=content;return node;
+ };
+ const safeLink=value=>{
+  try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='psiemcena.substack.com'&&url.pathname.startsWith('/p/')?url.href:null}catch{return null}
+ };
+ function summary(rssText){
+  return rssText.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|apos|lt|gt);/g,s=>({'&nbsp;':' ','&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>'}[s])).replace(/\s+/g,' ').trim();
+ }
+ async function load(){
+  try{
+   const response=await fetch('/.netlify/functions/substack-feed',{headers:{Accept:'application/xml'}});
+   if(!response.ok)throw new Error('Feed unavailable');
+   const doc=new DOMParser().parseFromString(await response.text(),'application/xml');
+   if(doc.querySelector('parsererror'))throw new Error('Invalid XML');
+   const posts=[],seen=new Set();
+   for(const item of doc.querySelectorAll('item')){
+    const get=key=>item.querySelector(key)?.textContent?.trim()||'';
+    const title=get('title'),url=safeLink(get('link'));
+    if(!title||!url||seen.has(url))continue;
+    seen.add(url);posts.push({title,url,date:new Date(get('pubDate')),description:summary(get('description'))});
+    if(posts.length>=5)break;
+   }
+   if(!posts.length){fallback();return}
+   const frag=document.createDocumentFragment();
+   for(const post of posts){
+    const row=element('article','article-row'),copy=element('div','article-copy');
+    if(!Number.isNaN(post.date.getTime())){
+     const date=element('time','article-date',new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(post.date));
+     date.dateTime=post.date.toISOString();copy.append(date);
+    }
+    const heading=element('h4','article-title'),title=element('a','',post.title);
+    title.href=post.url;title.target='_blank';title.rel='noopener noreferrer';heading.append(title);copy.append(heading);
+    if(post.description)copy.append(element('p','article-excerpt',post.description.length>200?post.description.slice(0,197).replace(/\s+\S*$/,'')+'…':post.description));
+    const link=element('a','article-link','Ler texto');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Ler texto: '+post.title);
+    const arrow=element('span','','↗');arrow.setAttribute('aria-hidden','true');link.append(arrow);row.append(copy,link);frag.append(row);
+   }
+   list.replaceChildren(frag);
+  }catch{fallback()}
+ }
+ if('IntersectionObserver' in window){
+  const watch=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){watch.disconnect();load()}},{rootMargin:'400px'});
+  watch.observe(list);
+ }else load();
+})();
