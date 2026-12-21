@@ -1,0 +1,40 @@
+  <section class="podcast-section paper section" id="podcast" aria-labelledby="podcast-title">
+    <div class="podcast-cover">
+      <img class="art podcast" src="/assets/psicologia-em-cena.webp" width="720" height="720" fetchpriority="high" decoding="async" alt="Capa oficial do Psicologia em Cena Cast: claquete com um olho sobre fundo roxo.">
+    </div>
+    <div class="podcast-copy">
+      <h1 id="podcast-title">Psicologia em Cena</h1>
+      <p class="eyebrow">Novos episódios semanalmente</p>
+      <p>Um podcast sobre cinema, psicologia e sociedade. A cultura pop sob o olhar de uma psicóloga comunista: filmes e séries são o ponto de partida para conversas sobre as contradições da vida social e a produção de nossas subjetividades.</p>
+
+       <div class="platforms" aria-label="Plataformas do podcast">
+        <a href="https://open.spotify.com/show/11rYkAd8Q8EpCFMjgDwzNb" target="_blank" rel="noopener noreferrer"><span class="platform-icon spotify" aria-hidden="true">♫</span>Spotify ↗</a>
+        <a href="https://link.deezer.com/s/32rsSH95DDubvWhfcUHbk" target="_blank" rel="noopener noreferrer"><span class="platform-icon deezer" aria-hidden="true">≋</span>Deezer ↗</a>
+        <a href="https://podcasts.apple.com/us/podcast/psicologia-em-cena/id1877185604" target="_blank" rel="noopener noreferrer"><span class="platform-icon apple" aria-hidden="true">◉</span>Apple Podcasts ↗</a>
+        <a href="https://youtube.com/@psi.emcena" target="_blank" rel="noopener noreferrer"><span class="platform-icon youtube" aria-hidden="true">▶</span>YouTube ↗</a>
+        <a href="https://music.youtube.com/playlist?list=PL1e08vXAh112GoQOOSna0vUW1vWyi-Ib-" target="_blank" rel="noopener noreferrer"><span class="platform-icon youtube" aria-hidden="true">♪</span>YouTube Music ↗</a>
+        <a href="https://music.amazon.com.br/podcasts/54393992-efc3-4b8a-acdd-9158ce30d1a4/psicologia-em-cena" target="_blank" rel="noopener noreferrer"><span class="platform-icon amazon" aria-hidden="true">a</span>Amazon Music ↗</a>
+        <a href="https://castbox.fm/channel/id7017303?country=br" target="_blank" rel="noopener noreferrer"><span class="platform-icon castbox" aria-hidden="true">◌</span>Castbox ↗</a>
+      </div>
+    </div>
+  </section>
+  <section class="suggestions section" id="indicacoes" aria-labelledby="suggestions-title">
+    <div class="suggestions-copy">
+      <div class="fragment-heading"><span class="section-fragment fragment-bird" aria-hidden="true"><span class="fragment-cutout"></span></span><h2 class="section-heading" id="suggestions-title">O que vamos assistir?</h2></div>
+      <p>Tem um filme ou uma série que você gostaria de ouvir no Psicologia em Cena? Me conta por aqui! Adoro descobrir histórias e pensar sobre elas com vocês.</p>
+    </div>
+    <form class="suggestions-form" id="podcast-suggestions" name="indicacoes-podcast" method="POST" action="/obrigada-indicacao" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="indicacoes-podcast">
+      <div hidden aria-hidden="true"><label>Não preencha este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label></div>
+      <div class="field">
+        <label for="suggestion-name">Seu nome (opcional)</label>
+        <input type="text" id="suggestion-name" name="nome" maxlength="100" autocomplete="name" placeholder="Como você gostaria de ser chamada(o)?">
+      </div>
+      <div class="field">
+        <label for="suggestion-message">Qual filme ou série você indica? *</label>
+        <textarea id="suggestion-message" name="indicacao" rows="5" maxlength="1500" required placeholder="Deixe o título e, se quiser, conte por que você escolheu essa obra."></textarea>
+      </div>
+      <p class="suggestion-privacy">Suas indicações são enviadas para Bianca e não ficam visíveis ao público. Não é necessário se identificar nem compartilhar informações pessoais ou clínicas. Leia a <a href="/privacidade.html" target="_blank" rel="noopener noreferrer" aria-label="Política de Privacidade (abre em nova aba)">Política de Privacidade</a>.</p>
+      <button class="button primary" type="submit">Enviar minha indicação <span class="button-arrow" aria-hidden="true">↗</span></button>
+    </form>
+  </section>
