@@ -264,3 +264,66 @@
  .intro-duo .formation li strong{font-size:22px}
  .intro-duo .formation li span{font-size:18px}
 }
+
+/* Podcast: capa, título, descrição e plataformas alinhados no eixo central. */
+.podcast-section.section{
+ display:flex;flex-direction:column;align-items:center;
+ text-align:center;
+ gap:clamp(17px,2.2vw,27px);
+ padding-block:clamp(34px,4.5vw,65px);
+}
+.podcast-section .podcast-cover{
+ width:clamp(160px,19vw,235px);
+ max-width:100%;
+}
+.podcast-section .podcast-cover .art.podcast{
+ width:100%;max-width:100%;
+ aspect-ratio:1/1;
+ transform:none;
+ filter:drop-shadow(5px 7px 0 #625b8e55);
+}
+.podcast-section .podcast-copy{
+ width:min(100%,850px);
+ text-align:center;
+}
+.podcast-section .podcast-copy h2{
+ font-size:clamp(38px,5vw,68px);
+ text-align:center;
+ line-height:1.02;
+ margin:0 auto 8px;
+}
+.podcast-section .podcast-copy .eyebrow{
+ margin:0 auto 15px;
+}
+.podcast-section .podcast-copy > p:not(.eyebrow){
+ max-width:72ch;
+ font-size:clamp(16px,1.3vw,19px);
+ line-height:1.6;
+ margin:0 auto;
+}
+.podcast-section .podcast-copy .platforms{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+ gap:8px;
+ margin:clamp(18px,2.2vw,27px) auto;
+ max-width:780px;
+}
+.podcast-section .platforms > a{
+ flex:0 1 auto;
+ justify-content:center;
+ text-align:center;
+ padding:10px 13px;
+ white-space:nowrap;
+}
+.podcast-section #spotify-player{
+ width:min(100%,680px);
+ margin-inline:auto;
+}
+.podcast-section .podcast-suggestion-link{
+ text-align:center;
+ margin-inline:auto;
+}
+@media(max-width:650px){
+ .podcast-section .podcast-cover{width:170px}
+ .podcast-section .podcast-copy h2{font-size:clamp(37px,8.7vw,49px)}
+ .podcast-section .platforms > a{padding:9px 10px;font-size:13px}
+}
