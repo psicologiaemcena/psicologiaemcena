@@ -39,7 +39,7 @@ form.addEventListener('submit',event=>{
 (function(){
  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
-  '.intro-duo > section','.audience-copy','.topics h3','.topic-grid li',
+  '.intro-duo > section','.audience > .fragment-heading','.audience-copy','.topics h3','.topic-grid li',
   '.work .fragment-heading','.work-gallery',
   '.podcast-cover','.podcast-copy','.suggestions-copy','.suggestions-form','.writing > div',
   '.faq-intro','.faq-panel','.contact-intro','.contact .form'
