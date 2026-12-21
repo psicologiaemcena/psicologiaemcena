@@ -8,7 +8,7 @@ const root = process.cwd(), dest = path.join(root, "dist");
 fs.rmSync(dest,{recursive:true,force:true});
 fs.mkdirSync(path.join(dest,"assets","generated"),{recursive:true});
 const read = name => fs.readFileSync(path.join(root,name),"utf8");
-const write = (name,content) => fs.writeFileSync(path.join(dest,name),content);
+const write = (name,content) => {const target=path.join(dest,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content)};
 const extensions = {"image/webp":"webp","image/png":"png","image/jpeg":"jpg","image/gif":"gif","font/woff":"woff","font/woff2":"woff2","font/ttf":"ttf"};
 function asset(mime,data,name){
   const extension=extensions[mime];if(!extension)throw Error("Unsupported embedded media: "+mime);
@@ -48,6 +48,47 @@ if(front){const preload=asset("image/webp",front[1]);home=home.replace(cssTag,'<
 const isPreview=process.env.CONTEXT && process.env.CONTEXT!=="production";
 if(isPreview)home=home.replace("</head>",'<meta name="robots" content="noindex, follow">\n</head>');
 write("index.html",home);
+
+// Cria páginas reais com cabeçalho, rodapé, recursos e metas compartilhados.
+const origin="https://psicologiaemcena.com.br";
+const pages=[
+ {slug:"podcast",title:"Psicologia em Cena | Podcast de Bianca Camargo",
+  description:"Um podcast sobre cinema, psicologia e sociedade, com Bianca Camargo. Encontre os episódios nas plataformas de áudio e indique filmes e séries.",
+  image:"/assets/psicologia-em-cena.webp",imageAlt:"Capa do podcast Psicologia em Cena",imageWidth:720,imageHeight:720,
+  mainEntity:{"@type":"PodcastSeries","@id":"https://psicologiaemcena.com.br/podcast/#podcast","name":"Psicologia em Cena","url":"https://psicologiaemcena.com.br/podcast/","description":"Um podcast sobre cinema, psicologia e sociedade, sob o olhar de uma psicóloga comunista.","image":"https://psicologiaemcena.com.br/assets/psicologia-em-cena.webp","inLanguage":"pt-BR","author":{"@id":"https://psicologiaemcena.com.br/#bianca"},"sameAs":["https://open.spotify.com/show/11rYkAd8Q8EpCFMjgDwzNb","https://podcasts.apple.com/us/podcast/psicologia-em-cena/id1877185604"]}},
+ {slug:"escritos",title:"Escritos e fragmentos | Bianca Camargo",
+  description:"Textos e ensaios de Bianca Camargo sobre psicologia, marxismo, gênero, cinema, relações afetivas e sociedade. Novos textos e fragmentos no Substack.",
+  image:"/assets/bianca-camargo.webp",imageAlt:"Bianca Camargo, psicóloga e escritora",imageWidth:800,imageHeight:1200}
+];
+function subpage(page){
+ const start=home.indexOf('<main id="conteudo">'),end=home.indexOf('</main>',start);
+ if(start<0||end<0)throw Error("Estrutura principal não encontrada");
+ const url=origin+"/"+page.slug+"/";
+ const info={"@context":"https://schema.org","@graph":[
+  {"@type":"WebPage","@id":url+"#webpage",url,name:page.title,description:page.description,inLanguage:"pt-BR",isPartOf:{"@id":origin+"/#website"},author:{"@id":origin+"/#bianca"},...(page.mainEntity?{mainEntity:{"@id":page.mainEntity["@id"]}}:{})},
+  ...(page.mainEntity?[page.mainEntity]:[])
+ ]};
+ let prefix=home.slice(0,start)
+  .replace(/<title>[\s\S]*?<\/title>/, "<title>"+page.title+"</title>")
+  .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*(")/g,"$1"+page.description+"$2")
+  .replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*(")/g,"$1"+page.title+"$2")
+  .replace(/(<link rel="canonical" href=")[^"]*(")/g,"$1"+url+"$2")
+  .replace(/(<meta property="og:url" content=")[^"]*(")/g,"$1"+url+"$2")
+  .replace(/(<meta (?:property|name)="(?:og:image|twitter:image)" content=")[^"]*(")/g,"$1"+origin+page.image+"$2")
+  .replace(/(<meta (?:property|name)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*(")/g,"$1"+page.imageAlt+"$2")
+  .replace(/(<meta property="og:image:width" content=")[^"]*(")/g,(_,a,b)=>a+page.imageWidth+b)
+  .replace(/(<meta property="og:image:height" content=")[^"]*(")/g,(_,a,b)=>a+page.imageHeight+b)
+  .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,"<script type=\"application/ld+json\">\n"+JSON.stringify(info,null,2)+"\n</script>")
+  .replace(/<link rel="preload" as="image" href="[^"]*">/g,"")
+  .replace('<body class="home-page">','<body class="inner-page '+page.slug+'-page">')
+  .replace('href="/" aria-current="page"','href="/"')
+  .replace('href="/'+page.slug+'/">','href="/'+page.slug+'/" aria-current="page">');
+ const footer=home.slice(end+7).replace(/href="#([^"]+)"/g,(_,id)=>'href="/#'+id+'"');
+ const content=extract(read("pages/"+page.slug+".html"));
+ write(page.slug+"/index.html",prefix+'<main id="conteudo" class="subpage-main">\n'+content+'</main>'+footer);
+}
+for(const page of pages)subpage(page);
+
 write("privacidade.html",extract(read("privacidade.html")).replace("<!-- styles:site -->",cssTag));
 write("obrigada-indicacao.html",extract(read("obrigada-indicacao.html")));
 write("site.js",read("site.js"));
