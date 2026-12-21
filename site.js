@@ -33,3 +33,50 @@ form.addEventListener('submit',event=>{
  status.textContent='Mensagem preparada. Revise e envie pelo WhatsApp; o agendamento ainda não está confirmado.';
  window.location.href=url;
 });
+
+// Animação de entrada progressiva. Sem JavaScript ou com movimento reduzido,
+// o conteúdo permanece normalmente visível e todos os links continuam acessíveis.
+(function(){
+ if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const selectors=[
+  '.intro-duo > section','.audience-copy','.topics h3','.topic-grid li',
+  '.work .display','.work-grid .polaroid','.work-secondary .polaroid',
+  '.podcast-cover','.podcast-copy','.writing > div',
+  '.faq-intro','.faq-panel','.contact-intro','.contact .form'
+ ];
+ const nodes=[...document.querySelectorAll(selectors.join(','))];
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+   entry.target.classList.add('revealed');
+   observer.unobserve(entry.target);
+  }
+ },{threshold:.035,rootMargin:'0px 0px -18px 0px'});
+ for(const el of nodes){
+  // A parte já visível da página não deve piscar ou desaparecer.
+  if(el.getBoundingClientRect().top>window.innerHeight-10){
+   const i=[...el.parentElement.children].indexOf(el);
+   el.style.setProperty('--reveal-delay',Math.min(Math.max(i,0)*60,180)+'ms');
+   el.classList.add('scroll-reveal');
+   observer.observe(el);
+  }
+ }
+ // Navegação por âncoras e teclado revela também os blocos em que o foco chega.
+ const revealTarget=()=>{
+  const id=decodeURIComponent(location.hash.slice(1));
+  const target=id&&document.getElementById(id);
+  if(!target)return;
+  for(const el of nodes)if(el===target||el.contains(target)||target.contains(el)){
+   el.classList.add('revealed');observer.unobserve(el);
+  }
+ };
+ window.addEventListener('hashchange',revealTarget);
+ document.addEventListener('focusin',event=>{for(const el of nodes)if(el.contains(event.target)){el.classList.add('revealed');observer.unobserve(el)}});
+ revealTarget();
+})();
+
+// Mantém uma pergunta por vez expandida, inclusive em navegadores que
+// ainda não implementam o agrupamento nativo de elementos details.
+const questions=[...document.querySelectorAll('.faq-list details')];
+questions.forEach(detail=>detail.addEventListener('toggle',()=>{
+ if(detail.open)questions.forEach(other=>{if(other!==detail&&other.open)other.open=false});
+}));
