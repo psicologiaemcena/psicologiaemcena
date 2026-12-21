@@ -1,11 +1,14 @@
 const menu=document.querySelector('.menu-button');
 const nav=document.getElementById('navigation');
+if(menu&&nav){
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}));
+}
 const form=document.getElementById('intake-form');
 const status=document.getElementById('form-status');
 const intakeSubmit=document.getElementById('intake-submit');
-if(intakeSubmit)intakeSubmit.disabled=false;
+if(form&&status&&intakeSubmit){
+intakeSubmit.disabled=false;
 function validatePeriods(){
  const inputs=[...form.querySelectorAll('input[name="periodo"]')];
  const ok=inputs.some(x=>x.checked);
@@ -26,6 +29,7 @@ form.addEventListener('submit',event=>{
  status.textContent='Mensagem preparada. Revise e envie pelo WhatsApp; o agendamento ainda não está confirmado.';
  window.location.href=url;
 });
+}
 
 // Animação de entrada progressiva. Sem JavaScript ou com movimento reduzido,
 // o conteúdo permanece normalmente visível e todos os links continuam acessíveis.
@@ -33,7 +37,7 @@ form.addEventListener('submit',event=>{
  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
   '.intro-duo > section','.audience > .fragment-heading','.audience-copy','.topics h3','.topic-grid li',
-  '.work .fragment-heading','.work-gallery',
+  '.work .fragment-heading','.work-carousel',
   '.podcast-cover','.podcast-copy','.suggestions-copy','.suggestions-form','.writing > div',
   '.faq-intro','.faq-panel','.contact-intro','.contact .form','.services-intro','.services-form'
  ];
@@ -133,7 +137,7 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
      const date=element('time','article-date',new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(post.date));
      date.dateTime=post.date.toISOString();copy.append(date);
     }
-    const heading=element('h4','article-title'),title=element('a','',post.title);
+    const heading=element('h3','article-title'),title=element('a','',post.title);
     title.href=post.url;title.target='_blank';title.rel='noopener noreferrer';heading.append(title);copy.append(heading);
     if(post.description)copy.append(element('p','article-excerpt',post.description.length>200?post.description.slice(0,197).replace(/\s+\S*$/,'')+'…':post.description));
     const link=element('a','article-link','Ler texto');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Ler texto: '+post.title);
@@ -149,18 +153,58 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
 })();
 
 
-// O traço do menu permanece preenchido na âncora escolhida.
+// Página e âncora ativas, com links antigos preservados.
 (function(){
- const links=[...document.querySelectorAll('#navigation a[href^="#"]')];
- function setCurrent(hash){
+ const links=[...document.querySelectorAll('#navigation a:not(.button)')];
+ function setCurrent(){
+  const path=window.location.pathname.replace(/\/+$/,'')||'/';
+  const hash=window.location.hash;
+  if(path==='/'){
+   const oldRoutes={'#podcast':'/podcast/','#indicacoes':'/podcast/#indicacoes','#escritos':'/escritos/'};
+   if(oldRoutes[hash]){window.location.replace(oldRoutes[hash]);return}
+  }
+  const current=links.find(link=>{
+   const url=new URL(link.href);
+   const dest=url.pathname.replace(/\/+$/,'')||'/';
+   return dest===path&&url.hash&&url.hash===hash;
+  })||links.find(link=>{
+   const url=new URL(link.href);
+   return !url.hash&&(url.pathname.replace(/\/+$/,'')||'/')===path;
+  });
   links.forEach(link=>{
-   if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');
+   if(link===current)link.setAttribute('aria-current',new URL(link.href).hash?'location':'page');
    else link.removeAttribute('aria-current');
   });
  }
- links.forEach(link=>link.addEventListener('click',()=>setCurrent(link.getAttribute('href'))));
- window.addEventListener('hashchange',()=>setCurrent(window.location.hash));
- setCurrent(window.location.hash);
+ window.addEventListener('hashchange',setCurrent);
+ setCurrent();
+})();
+
+// Galeria horizontal: setas, teclado, toque e limites atualizados.
+(function(){
+ const gallery=document.getElementById('work-gallery');
+ const previous=document.querySelector('.gallery-prev');
+ const next=document.querySelector('.gallery-next');
+ if(!gallery||!previous||!next)return;
+ previous.hidden=false;next.hidden=false;
+ gallery.classList.add('has-controls');
+ const refresh=()=>{
+  previous.disabled=gallery.scrollLeft<=2;
+  next.disabled=gallery.scrollLeft>=gallery.scrollWidth-gallery.clientWidth-2;
+ };
+ function step(direction){
+  const card=gallery.firstElementChild;
+  if(!card)return;
+  const gap=parseFloat(getComputedStyle(gallery).columnGap)||0;
+  const scrollAmount=card.offsetWidth+gap;
+  gallery.scrollBy({left:direction*scrollAmount,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ }
+ previous.addEventListener('click',()=>step(-1));
+ next.addEventListener('click',()=>step(1));
+ gallery.addEventListener('scroll',refresh,{passive:true});
+ window.addEventListener('resize',refresh);
+ if('ResizeObserver' in window)new ResizeObserver(refresh).observe(gallery);
+ refresh();
 })();
 
 // Contato não clínico: prepara a mensagem localmente e abre o WhatsApp.
