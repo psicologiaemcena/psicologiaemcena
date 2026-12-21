@@ -87,7 +87,7 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
   const p=document.createElement('p');p.className='article-state';
   p.append('Acompanhe os textos mais recentes no ');
   const link=document.createElement('a');
-  link.href=destination;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Substack ↗';
+  link.href=destination;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Substack';
   p.append(link,'.');list.replaceChildren(p);
  }
  const element=(name,className,content)=>{
@@ -141,7 +141,7 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
     title.href=post.url;title.target='_blank';title.rel='noopener noreferrer';heading.append(title);copy.append(heading);
     if(post.description)copy.append(element('p','article-excerpt',post.description.length>200?post.description.slice(0,197).replace(/\s+\S*$/,'')+'…':post.description));
     const link=element('a','article-link','Ler texto');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Ler texto: '+post.title);
-    const arrow=element('span','','↗');arrow.setAttribute('aria-hidden','true');link.append(arrow);row.append(copy,link);frag.append(row);
+    row.append(copy,link);frag.append(row);
    }
    list.replaceChildren(frag);
   }catch{fallback()}
