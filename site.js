@@ -2,15 +2,6 @@ const menu=document.querySelector('.menu-button');
 const nav=document.getElementById('navigation');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}));
-document.getElementById('load-player').addEventListener('click',function(){
- const frame=document.createElement('iframe');
- frame.src='https://open.spotify.com/embed/show/11rYkAd8Q8EpCFMjgDwzNb';
- frame.title='Episódios do Psicologia em Cena no Spotify';
- frame.allow='encrypted-media; fullscreen; picture-in-picture';
- frame.loading='lazy';
- document.getElementById('spotify-player').append(frame);
- this.hidden=true;
-});
 const form=document.getElementById('intake-form');
 const status=document.getElementById('form-status');
 const intakeSubmit=document.getElementById('intake-submit');
