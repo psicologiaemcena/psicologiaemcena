@@ -42,7 +42,7 @@ form.addEventListener('submit',event=>{
   '.intro-duo > section','.audience > .fragment-heading','.audience-copy','.topics h3','.topic-grid li',
   '.work .fragment-heading','.work-gallery',
   '.podcast-cover','.podcast-copy','.suggestions-copy','.suggestions-form','.writing > div',
-  '.faq-intro','.faq-panel','.contact-intro','.contact .form'
+  '.faq-intro','.faq-panel','.contact-intro','.contact .form','.services-intro','.services-form'
  ];
  const nodes=[...document.querySelectorAll(selectors.join(','))];
  const observer=new IntersectionObserver(entries=>{
@@ -138,4 +138,41 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
   const watch=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){watch.disconnect();load()}},{rootMargin:'400px'});
   watch.observe(list);
  }else load();
+})();
+
+
+// O traço do menu permanece preenchido na âncora escolhida.
+(function(){
+ const links=[...document.querySelectorAll('#navigation a[href^="#"]')];
+ function setCurrent(hash){
+  links.forEach(link=>{
+   if(link.getAttribute('href')===hash)link.setAttribute('aria-current','location');
+   else link.removeAttribute('aria-current');
+  });
+ }
+ links.forEach(link=>link.addEventListener('click',()=>setCurrent(link.getAttribute('href'))));
+ window.addEventListener('hashchange',()=>setCurrent(window.location.hash));
+ setCurrent(window.location.hash);
+})();
+
+// Contato não clínico: prepara a mensagem localmente e abre o WhatsApp.
+(function(){
+ const serviceForm=document.getElementById('services-form');
+ const button=document.getElementById('services-submit');
+ const feedback=document.getElementById('services-status');
+ if(!serviceForm||!button||!feedback)return;
+ button.disabled=false;
+ serviceForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!serviceForm.reportValidity())return;
+  const entries=new FormData(serviceForm);
+  const labels=[['Nome','nome'],['Serviço','servico'],['Instituição ou organização','instituicao'],['Proposta','proposta']];
+  const details=labels.flatMap(([label,key])=>{
+   const value=String(entries.get(key)||'').trim();
+   return value?[label+': '+value]:[];
+  });
+  const message='Oiê, Bianca! Gostaria de conversar sobre seus outros serviços profissionais.\n\n'+details.join('\n');
+  feedback.textContent='Mensagem preparada. Revise e envie pelo WhatsApp.';
+  window.location.href='https://wa.me/5562983444914?text='+encodeURIComponent(message);
+ });
 })();
