@@ -13,6 +13,8 @@ document.getElementById('load-player').addEventListener('click',function(){
 });
 const form=document.getElementById('intake-form');
 const status=document.getElementById('form-status');
+const intakeSubmit=document.getElementById('intake-submit');
+if(intakeSubmit)intakeSubmit.disabled=false;
 function validatePeriods(){
  const inputs=[...form.querySelectorAll('input[name="periodo"]')];
  const ok=inputs.some(x=>x.checked);
