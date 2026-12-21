@@ -346,3 +346,53 @@
  .watch-minute{transform:rotate(98deg)}
  .watch-second{transform:rotate(-75deg)}
 }
+
+/* Formação acadêmica e continuada: um bloco editorial dentro de Sobre mim. */
+.intro-duo .formation{
+ width:100%;
+ max-width:560px;
+ margin:clamp(24px,2.4vw,36px) auto 0;
+ text-align:center;
+ color:var(--editorial-deep);
+}
+.intro-duo .formation h3{
+ font-family:var(--editorial-serif);
+ font-size:clamp(25px,2.2vw,32px);
+ font-weight:700;
+ line-height:1.1;
+ margin:0 0 10px;
+}
+.intro-duo .formation ul{
+ list-style:none;
+ padding:0;
+ margin:0;
+}
+.intro-duo .formation li{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+ padding:11px 8px;
+ border-top:1px solid #172f4642;
+}
+.intro-duo .formation li:last-child{border-bottom:1px solid #172f4642}
+.intro-duo .formation li strong{
+ font-family:var(--editorial-serif);
+ font-size:clamp(20px,1.65vw,24px);
+ font-weight:700;
+ line-height:1.1;
+}
+.intro-duo .formation li span,.intro-duo .formation li a{
+ color:var(--editorial-deep);
+ font-size:clamp(13px,1vw,15px);
+ line-height:1.45;
+}
+.intro-duo .formation li a{
+ text-decoration:underline;
+ text-underline-offset:3px;
+}
+.intro-duo .formation li a:hover{color:#33256c}
+@media(max-width:760px){
+ .intro-duo .formation{margin-top:24px}
+ .intro-duo .formation li{padding-block:10px}
+}
