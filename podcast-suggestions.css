@@ -1,0 +1,33 @@
+/* Identidade da libélula e formulário de sugestões do podcast. */
+.header .brand{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.header .brand-mark{display:block;width:clamp(36px,3.3vw,48px);height:auto;flex:none;mix-blend-mode:multiply}
+.header .brand-name{min-width:0;white-space:nowrap}
+.header .brand-name span{font-size:10px;letter-spacing:.09em}
+.podcast-suggestion-link{display:block;margin:20px 0 0;color:var(--editorial-deep)}
+.suggestions{
+ background:var(--editorial-blue);
+ color:#fffdf6;
+ display:grid;
+ grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+ gap:clamp(24px,5vw,76px);
+ align-items:center;
+}
+.suggestions-copy{max-width:510px;margin-inline:auto;text-align:center}
+.suggestions .section-heading{color:#e3dffc}
+.suggestions-copy p{font-size:clamp(17px,1.3vw,21px);line-height:1.65;margin:16px 0 0}
+.suggestions-form{min-width:0;padding:clamp(21px,3vw,42px);background:var(--editorial-cream);color:var(--editorial-deep);border:1px solid #b6b2f0;display:grid;gap:18px}
+.suggestions-form [hidden]{display:none!important}
+.suggestions-form label{font-size:15px;font-weight:700}
+.suggestions-form input,.suggestions-form textarea{border-color:#9994af;background:#fffdf6}
+.suggestions-form textarea{min-height:140px}
+.suggestions-form .primary,.thanks-card .primary{background:var(--editorial-deep);border-color:var(--editorial-deep);color:#fffdf6;min-height:48px}
+.suggestions-form .primary:hover,.thanks-card .primary:hover{background:#334f71}
+.suggestion-privacy{font-size:13px;line-height:1.5;color:#44425c;margin:0}
+.suggestion-thanks{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--editorial-cream);color:var(--editorial-deep)}
+.thanks-card{width:min(100%,600px);padding:clamp(28px,5vw,56px);border:1px solid #8e86be;background:#fdf9f0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;box-shadow:7px 7px 0 #b6b2f0}
+.thanks-mark{object-fit:contain;mix-blend-mode:multiply}
+.thanks-card h1{font:700 clamp(40px,6vw,60px)/1.04 var(--editorial-serif);margin:0;letter-spacing:-.03em}
+.thanks-card p{margin:0;max-width:40ch;line-height:1.6}
+@media(max-width:1280px) and (min-width:1201px){.header nav{gap:11px;font-size:12px}.header .brand{font-size:23px;gap:8px}}
+@media(max-width:760px){.suggestions{grid-template-columns:1fr;gap:26px}.suggestions-copy{max-width:54ch}.header .brand{font-size:23px;gap:8px}.header .brand-mark{width:39px}}
+@media(max-width:375px){.header .brand{font-size:20px;gap:5px}.header .brand-mark{width:32px}.header .brand-name span{font-size:9px}}

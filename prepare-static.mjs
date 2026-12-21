@@ -1,0 +1,57 @@
+// Build statically using only the Node runtime already available on Netlify.
+// Keep original CSS/data artwork unchanged in the source. Move embedded bytes
+// to cacheable assets in dist, and make informational images native lazy images.
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+const root = process.cwd(), dest = path.join(root, "dist");
+fs.rmSync(dest,{recursive:true,force:true});
+fs.mkdirSync(path.join(dest,"assets","generated"),{recursive:true});
+const read = name => fs.readFileSync(path.join(root,name),"utf8");
+const write = (name,content) => fs.writeFileSync(path.join(dest,name),content);
+const extensions = {"image/webp":"webp","image/png":"png","image/jpeg":"jpg","image/gif":"gif","font/woff":"woff","font/woff2":"woff2","font/ttf":"ttf"};
+function asset(mime,data,name){
+  const extension=extensions[mime];if(!extension)throw Error("Unsupported embedded media: "+mime);
+  const bytes=Buffer.from(data,"base64");
+  const hash=createHash("sha256").update(bytes).digest("hex").slice(0,20);
+  const file=name?"assets/"+name+"."+extension:"assets/generated/"+hash+"."+extension;
+  write(file,bytes);
+  return "/"+file;
+}
+function extract(value){return value.replace(/data:([\w/+.-]+);base64,([A-Za-z0-9+/=]+)/g,(_,mime,encoded)=>asset(mime,encoded))}
+function extractMatch(file,pattern,name){
+  const match=read(file).match(pattern);
+  if(!match)throw Error("Artwork not found: "+name);
+  return asset("image/webp",match[1],name);
+}
+function variable(file,name,alias){
+  return extractMatch(file,new RegExp("--"+name+':url\\(["\\\']?data:image/webp;base64,([A-Za-z0-9+/=]+)'),alias);
+}
+variable("editorial.css","editorial-portrait","bianca-camargo");
+variable("podcast-cover.css","podcast-cover-official","psicologia-em-cena");
+for(const name of ["cineclub","event","talk","roundtable","research","clinic"])variable("art.css","art-"+name,name);
+for(const name of ["supervision","group-therapy"]){
+  extractMatch("work-gallery.css",new RegExp("\\.art\\."+name+"\\{background-image:url\\(data:image/webp;base64,([A-Za-z0-9+/=]+)"),name);
+}
+let home=extract(read("index.html"));
+const links=[...home.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+if(links.length===0)throw Error("Missing source stylesheets");
+const css=links.map(m=>"\n/* "+m[1]+" */\n"+extract(read(m[1].split("?")[0]))).join("\n");
+const hash=createHash("sha256").update(css).digest("hex").slice(0,16);
+const cssPath="assets/generated/site-"+hash+".css";
+write(cssPath,css);
+const cssTag='<link rel="stylesheet" href="/'+cssPath+'">';
+let first=true;
+home=home.replace(/<link rel="stylesheet" href="([^"]+)">/g,()=>{if(first){first=false;return cssTag}return ""});
+const front=read("hero-art.css").match(/--hero-front:url\(["']?data:image\/webp;base64,([A-Za-z0-9+/=]+)/);
+if(front){const preload=asset("image/webp",front[1]);home=home.replace(cssTag,'<link rel="preload" as="image" href="'+preload+'">'+cssTag)}
+const isPreview=process.env.CONTEXT && process.env.CONTEXT!=="production";
+if(isPreview)home=home.replace("</head>",'<meta name="robots" content="noindex, follow">\n</head>');
+write("index.html",home);
+write("privacidade.html",extract(read("privacidade.html")).replace("<!-- styles:site -->",cssTag));
+write("obrigada-indicacao.html",extract(read("obrigada-indicacao.html")));
+write("site.js",read("site.js"));
+write("robots.txt",isPreview?read("robots.txt").replace(/^Sitemap:.*\n/m,""):read("robots.txt"));
+write("sitemap.xml",read("sitemap.xml"));
+write("_headers","/assets/generated/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*.webp\n  Cache-Control: public, max-age=86400\n/obrigada-indicacao\n  X-Robots-Tag: noindex\n/obrigada-indicacao.html\n  X-Robots-Tag: noindex\n"+(isPreview?"/*\n  X-Robots-Tag: noindex\n":""));
+console.log("Static site prepared:",(home.length+css.length).toLocaleString("en-US"),"HTML + CSS characters, with separately cacheable media.");
