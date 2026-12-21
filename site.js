@@ -40,7 +40,7 @@ form.addEventListener('submit',event=>{
  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const selectors=[
   '.intro-duo > section','.audience-copy','.topics h3','.topic-grid li',
-  '.work .display','.work-gallery',
+  '.work .fragment-heading','.work-gallery',
   '.podcast-cover','.podcast-copy','.suggestions-copy','.suggestions-form','.writing > div',
   '.faq-intro','.faq-panel','.contact-intro','.contact .form'
  ];
