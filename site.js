@@ -41,7 +41,7 @@ form.addEventListener('submit',event=>{
  const selectors=[
   '.intro-duo > section','.audience-copy','.topics h3','.topic-grid li',
   '.work .display','.work-gallery',
-  '.podcast-cover','.podcast-copy','.writing > div',
+  '.podcast-cover','.podcast-copy','.suggestions-copy','.suggestions-form','.writing > div',
   '.faq-intro','.faq-panel','.contact-intro','.contact .form'
  ];
  const nodes=[...document.querySelectorAll(selectors.join(','))];
