@@ -744,3 +744,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(prefers-reduced-motion:reduce){
  .scroll-reveal,.scroll-reveal.revealed{opacity:1;translate:none;transition:none}
 }
+
+/* Detalhes da capa: letreiro de néon e piscada do recorte fotográfico. */
+.layer-enter{
+ animation-name:bob-enter,neon-enter;
+ animation-duration:4.8s,7.2s;
+ animation-delay:-1s,-.7s;
+ animation-timing-function:ease-in-out,ease-in-out;
+ animation-direction:alternate,normal;
+ animation-iteration-count:infinite,infinite;
+ will-change:transform,filter;
+}
+@keyframes neon-enter{
+ 0%,36%,48%,100%{filter:brightness(1.18) saturate(1.16) drop-shadow(0 0 5px #ff734d88) drop-shadow(0 0 12px #ff3c1455)}
+ 39%,44%{filter:brightness(.63) saturate(.78) drop-shadow(0 0 0 transparent)}
+ 75%,82%{filter:brightness(.96) saturate(1) drop-shadow(0 0 2px #ff744d45)}
+}
+.hero-eyelid{
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background-image:linear-gradient(160deg,rgba(23,23,23,.35) 0%,rgba(35,35,35,.18) 43%,rgba(107,107,107,.38) 72%,rgba(33,33,33,.30) 100%),var(--hero-eye-skin);
+ background-size:100% 100%;
+ background-repeat:no-repeat;
+ clip-path:polygon(11% 58%,15% 49%,23% 39%,31% 33%,40% 31%,49% 32%,58% 38%,66% 47%,74% 58%,82% 71%,82% 71%,74% 58%,66% 47%,58% 38%,49% 32%,40% 31%,31% 33%,23% 39%,15% 49%,11% 58%);
+ animation:blink-eye 6.6s ease-in-out -1.3s infinite;
+ will-change:clip-path;
+}
+/* A pálpebra cobre a íris progressivamente e reabre em uma fração de segundo,
+   deixando a moldura de papel e o restante da fotografia imóveis. */
+@keyframes blink-eye{
+ 0%,42%,47.8%,84%,89.8%,100%{
+  clip-path:polygon(11% 58%,15% 49%,23% 39%,31% 33%,40% 31%,49% 32%,58% 38%,66% 47%,74% 58%,82% 71%,82% 71%,74% 58%,66% 47%,58% 38%,49% 32%,40% 31%,31% 33%,23% 39%,15% 49%,11% 58%);
+ }
+ 44.3%,45.3%,86.3%,87.3%{
+  clip-path:polygon(11% 58%,15% 49%,23% 39%,31% 33%,40% 31%,49% 32%,58% 38%,66% 47%,74% 58%,82% 71%,82% 71%,74% 76%,66% 78%,58% 80%,49% 80%,40% 79%,31% 76%,23% 71%,15% 63%,11% 58%);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-eyelid{animation:none!important;display:none}
+ .layer-enter{animation:none!important;filter:none;will-change:auto}
+}
