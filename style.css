@@ -785,3 +785,63 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .hero-eyelid{animation:none!important;display:none}
  .layer-enter{animation:none!important;filter:none;will-change:auto}
 }
+
+/* Quinta revisão — fundos lisos e composição mais centralizada. */
+:root{--content-width:1320px;--content-gutter:clamp(20px,4.5vw,64px)}
+.paper,.podcast-section{background-image:none}
+.paper,.podcast-section{background-color:var(--editorial-cream)}
+.hero-ground{display:none}
+.header{
+ padding-inline:max(20px,calc((100vw - var(--content-width))/2));
+}
+.section{
+ padding-inline:max(var(--content-gutter),calc((100% - var(--content-width))/2));
+}
+.intro-duo{
+ padding-inline:max(var(--content-gutter),calc((100% - var(--content-width))/2));
+}
+.hero{
+ padding-inline:max(var(--content-gutter),calc((100vw - var(--content-width))/2));
+}
+.hero-copy{
+ align-items:center;
+ text-align:center;
+ width:min(42%,550px);
+}
+.hero .hero-copy h1,.hero-copy p{width:100%;text-align:center}
+.hero-art{
+ width:min(74vw,calc(var(--cover-height)*16/9));
+ right:max(0px,calc((100vw - 1510px)/2));
+}
+.hero-more{text-align:center}
+.intro-duo .about .display,.work .display{text-align:center}
+.intro-duo .about-text{text-align:center}
+.intro-duo .therapy-copy{text-align:center}
+.intro-duo .details{text-align:left}
+.intro-duo .therapy-copy>p:not(.eyebrow){margin-inline:auto}
+.audience-copy,.faq-intro,.contact-intro,.podcast-copy,.writing>div:first-child{text-align:center}
+.audience-copy p,.faq-intro p,.podcast-copy p:not(.eyebrow),.writing>div:first-child p,.contact-intro p{margin-inline:auto}
+.podcast-copy .platforms{text-align:left}
+.contact-note{
+ border-left:0!important;
+ border-top:2px solid var(--editorial-deep);
+ padding:16px 0 0;
+ margin-inline:auto;
+ max-width:360px;
+}
+.footer{
+ padding-inline:max(var(--content-gutter),calc((100% - var(--content-width))/2));
+}
+@media(min-width:651px) and (max-width:1000px){
+ .hero-copy{width:43%}
+ .hero-art{width:min(80vw,calc(var(--cover-height)*16/9));right:-7%}
+}
+@media(max-width:650px){
+ .header{padding-inline:16px}
+ .section{padding-inline:20px}
+ .intro-duo{padding-inline:20px}
+ .hero{padding:0}
+ .hero-copy{width:100%;max-width:100%;align-items:center;padding-inline:22px}
+ .hero-art{width:100%;right:auto;top:auto}
+ .footer{padding-inline:20px}
+}
