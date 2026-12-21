@@ -196,3 +196,27 @@
  .escritos-page .writing .socials h2{width:100%}
  .podcast-page .podcast-copy h1{font-size:clamp(37px,9vw,52px)}
 }
+
+/* Sobre mim: azul editorial da seção Meu trabalho, com contraste claro. */
+.intro-duo .about {
+  background:var(--editorial-blue);
+  color:#fffdf6;
+}
+.intro-duo .about .display,
+.intro-duo .about .fragment-heading h2,
+.intro-duo .about .formation h3 {
+  color:#dfdafa;
+}
+.intro-duo .about .about-text,
+.intro-duo .about .formation,
+.intro-duo .about .formation li strong,
+.intro-duo .about .formation li span,
+.intro-duo .about .formation li a {
+  color:#fffdf6;
+}
+.intro-duo .about .formation li a:hover {
+  color:#dfdafa;
+}
+.intro-duo .about-portrait::after {
+  border-color:#b6b2f0;
+}
