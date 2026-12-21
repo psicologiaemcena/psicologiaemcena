@@ -48,6 +48,7 @@ if(front){const preload=asset("image/webp",front[1]);home=home.replace(cssTag,'<
 const isPreview=process.env.CONTEXT && process.env.CONTEXT!=="production";
 if(isPreview)home=home.replace("</head>",'<meta name="robots" content="noindex, follow">\n</head>');
 write("index.html",home);
+write("privacidade.html",extract(read("privacidade.html")).replace("<!-- styles:site -->",cssTag));
 write("obrigada-indicacao.html",extract(read("obrigada-indicacao.html")));
 write("site.js",read("site.js"));
 write("robots.txt",isPreview?read("robots.txt").replace(/^Sitemap:.*\n/m,""):read("robots.txt"));
