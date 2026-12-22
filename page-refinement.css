@@ -230,3 +230,54 @@
 .button,.podcast-section .platforms > a{justify-content:center;text-align:center}
 .header .nav-cta .whatsapp-icon{display:block;width:18px;height:18px;flex:0 0 18px}
 .header .nav-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+
+/* Botões das plataformas: marcas reconhecíveis, contraste e ajuste responsivo.
+   Símbolos vetoriais provenientes do projeto Simple Icons. */
+.podcast-page .podcast-section .podcast-copy .platforms{
+ max-width:940px;
+ gap:10px;
+}
+.podcast-page .podcast-section .platforms > .streaming-button{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-height:44px;
+ padding:10px 15px;
+ border-radius:999px;
+ border:1px solid var(--streaming-bg);
+ background:var(--streaming-bg);
+ color:var(--streaming-fg);
+ font-weight:600;
+ text-decoration:none;
+ line-height:1.25;
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+.podcast-page .podcast-section .platforms > .streaming-button:hover{
+ background:var(--streaming-bg);
+ color:var(--streaming-fg);
+ border-color:var(--streaming-bg);
+ transform:translateY(-2px);
+ box-shadow:0 4px 10px rgba(22,36,51,.18);
+}
+.podcast-page .podcast-section .platforms > .streaming-button:focus-visible{
+ outline:2px solid var(--editorial-deep);
+ outline-offset:4px;
+}
+.streaming-button .streaming-icon{display:block;width:20px;height:20px;flex:0 0 20px}
+.streaming-amazonmusic .streaming-icon{width:25px;flex-basis:25px}
+.streaming-spotify{--streaming-bg:#1ed760;--streaming-fg:#10291b}
+.streaming-deezer{--streaming-bg:#8529dd;--streaming-fg:#fff}
+.streaming-applepodcasts{--streaming-bg:#9634cb;--streaming-fg:#fff}
+.streaming-youtube{--streaming-bg:#d40028;--streaming-fg:#fff}
+.streaming-youtubemusic{--streaming-bg:#c90020;--streaming-fg:#fff}
+.streaming-amazonmusic{--streaming-bg:#25d1da;--streaming-fg:#103038}
+.streaming-castbox{--streaming-bg:#f55b23;--streaming-fg:#201309}
+@media(max-width:650px){
+ .podcast-page .podcast-section .podcast-copy .platforms{gap:8px}
+ .podcast-page .podcast-section .platforms > .streaming-button{padding:9px 12px;font-size:13px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .podcast-page .podcast-section .platforms > .streaming-button{transition:none}
+ .podcast-page .podcast-section .platforms > .streaming-button:hover{transform:none}
+}
