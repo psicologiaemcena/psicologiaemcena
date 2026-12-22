@@ -83,12 +83,16 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
  const list=document.getElementById('article-list');
  if(!list)return;
  const destination='https://psiemcena.substack.com/';
+ // Cópia pública das cinco publicações verificadas em 22/12/2026,
+ // exibida caso o feed ao vivo esteja temporariamente indisponível.
+ const savedPosts=[["#06 Guerreiras do k-pop: entre batalhas internas e externas","https://psiemcena.substack.com/p/06-guerreiras-do-k-pop-entre-batalhas","2026-12-21","Confesso que, quando dei play em Guerreiras do K-Pop, não imaginava que, além de passar dias com as músicas na cabeça, ficaria pensando tanto sobre todas as batalhas internas e externas que,…"],["#05 O horror existencial em Backrooms","https://psiemcena.substack.com/p/05-o-horror-existencial-em-backrooms-52c","2026-06-08","Dos fóruns anônimos da internet aos cinemas, os Backrooms nasceram como creepypasta coletiva para se tornarem um fenômeno cultural."],["#04 A única saída do sujeito neoliberal feat. Serpa","https://psiemcena.substack.com/p/04-a-unica-saida-do-sujeito-neoliberal-0d2","2026-05-26","Com a participação da queridíssima Serpa, nesse episódio conversamos sobre o filme sul-coreano A Única Saída (2025) e sobre como o neoliberalismo molda nossa relação com o trabalho, com a família…"],["#03 6x1: Quando o trabalho cobra pedágio da vida","https://psiemcena.substack.com/p/03-6x1-quando-o-trabalho-cobra-pedagio-7a2","2026-05-01","Neste episódio, partimos do filme brasileiro Pedágio (2023) para abrir uma conversa urgente sobre a realidade da jornada 6x1 no Brasil."],["#02 Amor, rivalidade e masculinidades em Heated Rivalry feat. Mari Straccialini","https://psiemcena.substack.com/p/02-amor-rivalidade-e-masculinidades-df6","2026-03-17","Hoje temos a ilustre participação da Mari para falar sobre Heated Rivalry, ou Rivalidade Ardente. Série adaptada por Jacob Tierney da série de livros Game Changers de Rachel Ried."]].map(([title,url,date,description])=>({title,url,date:new Date(date+'T12:00:00-03:00'),description}));
  function fallback(){
+  renderPosts(savedPosts);
   const p=document.createElement('p');p.className='article-state';
-  p.append('Acompanhe os textos mais recentes no ');
+  p.append('Veja atualizações diretamente no ');
   const link=document.createElement('a');
   link.href=destination;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Substack';
-  p.append(link,'.');list.replaceChildren(p);
+  p.append(link,'.');list.append(p);
  }
  const element=(name,className,content)=>{
   const node=document.createElement(name);node.className=className;
@@ -115,6 +119,22 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
   const plain=rssText.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,' ').replace(/<[^>]*>/g,' ');
   return decodeEntities(plain).replace(/\s+/g,' ').trim();
  }
+ function renderPosts(posts){
+   const frag=document.createDocumentFragment();
+   for(const post of posts){
+    const row=element('article','article-row'),copy=element('div','article-copy');
+    if(!Number.isNaN(post.date.getTime())){
+     const date=element('time','article-date',new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(post.date));
+     date.dateTime=post.date.toISOString();copy.append(date);
+    }
+    const heading=element('h3','article-title'),title=element('a','',post.title);
+    title.href=post.url;title.target='_blank';title.rel='noopener noreferrer';heading.append(title);copy.append(heading);
+    if(post.description)copy.append(element('p','article-excerpt',post.description.length>200?post.description.slice(0,197).replace(/\s+\S*$/,'')+'…':post.description));
+    const link=element('a','article-link','Ler texto');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Ler texto: '+post.title);
+    row.append(copy,link);frag.append(row);
+   }
+   list.replaceChildren(frag);
+ }
  async function load(){
   try{
    const response=await fetch('/.netlify/functions/substack-feed',{headers:{Accept:'application/xml'}});
@@ -130,20 +150,7 @@ questions.forEach(detail=>detail.addEventListener('toggle',()=>{
     if(posts.length>=5)break;
    }
    if(!posts.length){fallback();return}
-   const frag=document.createDocumentFragment();
-   for(const post of posts){
-    const row=element('article','article-row'),copy=element('div','article-copy');
-    if(!Number.isNaN(post.date.getTime())){
-     const date=element('time','article-date',new Intl.DateTimeFormat('pt-BR',{dateStyle:'long',timeZone:'America/Sao_Paulo'}).format(post.date));
-     date.dateTime=post.date.toISOString();copy.append(date);
-    }
-    const heading=element('h3','article-title'),title=element('a','',post.title);
-    title.href=post.url;title.target='_blank';title.rel='noopener noreferrer';heading.append(title);copy.append(heading);
-    if(post.description)copy.append(element('p','article-excerpt',post.description.length>200?post.description.slice(0,197).replace(/\s+\S*$/,'')+'…':post.description));
-    const link=element('a','article-link','Ler texto');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Ler texto: '+post.title);
-    row.append(copy,link);frag.append(row);
-   }
-   list.replaceChildren(frag);
+   renderPosts(posts);
   }catch{fallback()}
  }
  if('IntersectionObserver' in window){
